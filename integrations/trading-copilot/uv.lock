@@ -326,7 +326,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "liquilens-trade-safety-gateway"
-version = "0.2.4"
+version = "0.2.5"
 source = { editable = "../trade-safety-gateway" }
 dependencies = [
     { name = "fastapi" },

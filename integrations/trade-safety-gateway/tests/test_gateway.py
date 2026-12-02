@@ -681,7 +681,7 @@ def test_health_capabilities_openapi_and_sandbox_headers() -> None:
         health = client.get("/healthz")
         assert health.status_code == 200
         assert health.json()["state"] == "read_only_sandbox"
-        assert health.json()["version"] == SERVICE_VERSION == "0.2.4"
+        assert health.json()["version"] == SERVICE_VERSION == "0.2.5"
         assert health.json()["source_revision"] == SERVICE_REVISION
         assert health.json()["telemetry"] == {
             "state": "disabled",
@@ -2172,6 +2172,9 @@ def test_mcp_lists_only_read_only_tools_and_calls_assessment() -> None:
         assert all(tool["annotations"]["readOnlyHint"] for tool in tools.values())
         assert all(
             not tool["annotations"]["destructiveHint"] for tool in tools.values()
+        )
+        assert all(
+            tool["annotations"]["openWorldHint"] is False for tool in tools.values()
         )
         assert not any("execute" in name or "order" in name for name in tools)
 

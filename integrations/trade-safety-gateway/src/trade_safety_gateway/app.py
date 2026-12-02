@@ -77,7 +77,7 @@ from .x402_access import (
 from .x402_runtime import X402Runtime, x402_runtime_from_env
 
 SERVICE_NAME = "liquilens-trade-safety-gateway"
-SERVICE_VERSION = "0.2.4"
+SERVICE_VERSION = "0.2.5"
 GATEWAY_MODE = "sandbox"
 MCP_PROTOCOL_VERSION = "2026-07-28"
 MCP_LEGACY_PROTOCOL_VERSION = "2025-11-25"
@@ -1564,9 +1564,12 @@ def capabilities(
 
 # Directory scanners grade this advertised text and the server instructions
 # without reading any code. Keep both free of other tool names, URLs and
-# credential trigger words (even inside a negation), and leave openWorldHint
-# unset where it would be true: that is already the spec default, and scanners
-# penalise the explicit flag. tests/test_metadata_hygiene.py holds the rules.
+# credential trigger words (even inside a negation), and never set
+# openWorldHint to true: that is already the spec default, and scanners
+# penalise the explicit flag. Both tools declare it false: each reads only
+# fixed first-party context and changes nothing outside the gateway, and
+# ChatGPT's app review refuses a tool that leaves the hint unset.
+# tests/test_metadata_hygiene.py holds the rules.
 MCP_TOOLS = [
     {
         "name": "assess_trade_safety",
@@ -1590,6 +1593,7 @@ MCP_TOOLS = [
             "readOnlyHint": True,
             "destructiveHint": False,
             "idempotentHint": True,
+            "openWorldHint": False,
         },
     },
     {
