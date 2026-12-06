@@ -1,6 +1,7 @@
 """The Registry publish binds to a signed gateway release commit on main."""
 
 import runpy
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -47,6 +48,8 @@ def commit(repo, message, files):
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
+    if shutil.which("git") is None:
+        pytest.skip("git binary not available in this environment")
     git(tmp_path, "init", "--quiet", "--initial-branch=main")
     git(tmp_path, "config", "user.email", "ci@example.invalid")
     git(tmp_path, "config", "user.name", "ci")
@@ -143,10 +146,11 @@ def test_descendant_of_main_is_refused(repo):
         "-" + "a" * 39,
     ],
 )
-def test_release_commit_must_be_forty_lowercase_hex(repo, value):
-    main = base(repo)
+def test_release_commit_must_be_forty_lowercase_hex(value):
     with pytest.raises(GuardError, match="40 lowercase hex"):
-        GUARD["check"](value, main)
+        GUARD["check"](value, "a" * 40)
+    with pytest.raises(GuardError, match="40 lowercase hex"):
+        GUARD["check"]("a" * 40, value)
 
 
 def test_unknown_commit_is_refused(repo):
