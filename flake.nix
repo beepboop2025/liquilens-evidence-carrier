@@ -35,7 +35,7 @@
           '';
           build-system = [ pkgs.python3Packages.setuptools ];
 
-          nativeCheckInputs = [ pkgs.nodejs ] ++ (with pkgs.python3Packages; [
+          nativeCheckInputs = [ pkgs.git pkgs.nodejs ] ++ (with pkgs.python3Packages; [
             jsonschema
             pytestCheckHook
           ]);

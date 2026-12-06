@@ -7,6 +7,10 @@ on:
         description: "Attested gateway index digest, sha256 followed by 64 hex digits"
         required: true
         type: string
+      gateway_release_commit:
+        description: "Signed gateway release commit served by the gateway, 40 lowercase hex digits"
+        required: true
+        type: string
 
 permissions:
   attestations: read
@@ -24,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -44,21 +49,38 @@ jobs:
           assert branch["protected"] is True
           assert branch["commit"]["sha"] == expected
           PY
+      - name: Require the signed gateway release commit on protected main
+        timeout-minutes: 1
+        env:
+          RELEASE_COMMIT: ${{ inputs.gateway_release_commit }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          signer_file="ops/release/liquilens-evidence-carrier.allowed_signers"
+          git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signer_file" \
+            verify-commit --raw "$RELEASE_COMMIT"
+          git merge-base --is-ancestor "$RELEASE_COMMIT" "$GITHUB_SHA"
+          python3 scripts/check_gateway_release_commit.py \
+            --release-commit "$RELEASE_COMMIT" \
+            --main-commit "$GITHUB_SHA"
       - name: Prove the exact public read-only gateway
         timeout-minutes: 3
         env:
           BASE_URL: https://trade-safety.liquilens.in
-          EXPECTED_REVISION: ${{ github.sha }}
+          EXPECTED_REVISION: ${{ inputs.gateway_release_commit }}
         run: |
           python3 - <<'PY'
           import json
           import os
+          import re
           import ssl
           import time
           import urllib.request
 
           base_url = os.environ["BASE_URL"]
           expected_revision = os.environ["EXPECTED_REVISION"]
+          assert re.fullmatch(r"[0-9a-f]{40}", expected_revision)
           context = ssl.create_default_context()
 
           def request(path, *, body=None, headers=None):
@@ -185,12 +207,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           IMAGE_DIGEST: ${{ inputs.gateway_image_digest }}
+          RELEASE_COMMIT: ${{ inputs.gateway_release_commit }}
         run: |
           set -euo pipefail
           [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
           image="ghcr.io/beepboop2025/liquilens-trade-safety-gateway@$IMAGE_DIGEST"
           gh attestation verify "oci://$image" --repo "$GITHUB_REPOSITORY" \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gateway-container.yml"
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/gateway-container.yml" \
+            --source-digest "$RELEASE_COMMIT"
           docker buildx imagetools inspect --raw "$image" >gateway-index.json
           python3 - <<'PY'
           import json
@@ -198,12 +223,12 @@ jobs:
           from pathlib import Path
 
           index = json.loads(Path("gateway-index.json").read_text())
-          assert index["annotations"]["org.opencontainers.image.revision"] == os.environ["GITHUB_SHA"]
+          assert index["annotations"]["org.opencontainers.image.revision"] == os.environ["RELEASE_COMMIT"]
           assert index["annotations"]["org.opencontainers.image.version"] == "0.2.5"
           path = Path("integrations/trade-safety-gateway/server.json")
           document = json.loads(path.read_text())
           metadata = document["_meta"]["io.modelcontextprotocol.registry/publisher-provided"]
-          metadata["sourceRevision"] = os.environ["GITHUB_SHA"]
+          metadata["sourceRevision"] = os.environ["RELEASE_COMMIT"]
           metadata["ociImage"] = "ghcr.io/beepboop2025/liquilens-trade-safety-gateway@" + os.environ["IMAGE_DIGEST"]
           path.write_text(json.dumps(document, indent=2) + "\n")
           PY
