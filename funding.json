@@ -1,0 +1,85 @@
+{
+  "version": "v1.0.0",
+  "entity": {
+    "type": "organisation",
+    "role": "owner",
+    "name": "LIQUILENS PRIVATE LIMITED",
+    "email": "mrinal@liquilens.in",
+    "description": "Private limited company in Jaipur, India, with one full-time maintainer. It maintains LiquiLens Evidence Carrier, an Apache-2.0 toolkit that keeps a figure's source, dates and reuse rights attached to it.",
+    "webpageUrl": {
+      "url": "https://liquilens.in/about/"
+    }
+  },
+  "projects": [
+    {
+      "guid": "liquilens-evidence-carrier",
+      "name": "LiquiLens Evidence Carrier",
+      "description": "A figure copied out of a filing soon loses its source, its date and the right to share it. Evidence Carrier keeps those details with the figure. The Python package has no third-party dependencies, and a reader can check a saved file offline with Python or Node.js.",
+      "webpageUrl": {
+        "url": "https://github.com/beepboop2025/liquilens-evidence-carrier"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/beepboop2025/liquilens-evidence-carrier"
+      },
+      "licenses": [
+        "spdx:Apache-2.0"
+      ],
+      "tags": [
+        "provenance",
+        "open-data",
+        "verification",
+        "finance",
+        "india",
+        "python"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "direct-grant",
+        "type": "other",
+        "address": "https://liquilens.in/about/",
+        "description": "Grant inquiries via mrinal@liquilens.in."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "milestone-1-first-check",
+        "status": "active",
+        "name": "Milestone 1, months 1 and 2: a first check that works anywhere",
+        "description": "Tested install steps for Linux, macOS and Windows, with a made-up example, an altered copy and the result to expect from each. Done when a clean machine with no network can pass the good file and fail the altered one.",
+        "amount": 100000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "direct-grant"
+        ]
+      },
+      {
+        "guid": "milestone-2-shared-tests",
+        "status": "active",
+        "name": "Milestone 2, months 3 and 4: one set of tests for Python and Node.js",
+        "description": "A public set of good and broken files that both checkers must judge the same way, so that anyone can write a checker in another language and prove that it agrees. Done when both run the full set on every change.",
+        "amount": 100000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "direct-grant"
+        ]
+      },
+      {
+        "guid": "milestone-3-outside-review",
+        "status": "active",
+        "name": "Milestone 3, months 5 and 6: an outside review",
+        "description": "A paid reviewer from the Indian open source community installs it from the public instructions, tries to break it, and publishes the findings, bad ones included. Done when the report is public and each finding has a fix or a reason.",
+        "amount": 100000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "direct-grant"
+        ]
+      }
+    ]
+  }
+}
